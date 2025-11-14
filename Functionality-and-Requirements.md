@@ -25,6 +25,9 @@ The new version of BRAVA should be modular allowing users to integrate only the 
 **Use Case Checker (Use-caseinator)** - A Java library that will test will test only those Endpoint on a given server that are required for a specific Use Case.
 **Web application** - A spring web-application that provide endpoints to call the Validator and Use-caseinator
 **CLI** - A command line application (CLI) that calls the Validator and Use-caseinator
+**BRAVA Tools Website** - An Angular or Vue application that use the Web application - Not part of this repo See [BRAVA Tools Website](https://github.com/plantbreeding/BRAVA-Tools-Website)
+
+*Note* that full Proposed Functionality does not take into account the priority of the work and if the full functionality will actually be implemented. However, it provides context for the development and the road map. 
 
 ## Core
 
@@ -33,15 +36,46 @@ The Core API will consist of a Validator class that will send an HTTP Request to
 ### Validator 
 
 The validator will take in it's construction the following:
-* The root BrAPI server URL - Mandatory
-* An options POJO - Optional, default Options object would be created
-* An AuthorizationProvider - No Authorization by default
+* The root BrAPI server URL - **Mandatory**
+* The OpenAPI specification as a string or URI to the specification, which could be a URL or file. - **Mandatory**
+* The JSON Schemas URI to the schemas, which could be a a Map of Schema objects, an URL to directory or a directory file system path. - **Optional** 
+* An options POJO - If not provided a default Options object would be created. - **Optional**
+* An AuthorizationProvider - No Authorization by default. - **Optional**
 
-The validator 'validate' method would take as an input the following
+The Validator 'validate' method would take as an input the following
 * The endpoint, that will be suffixed to the root URL - Mandatory. This will include any path parameters
-* The HTTP method - GET, POST, PUT or DELETE - Mandatory
+* The HTTP Method - GET, POST, PUT or DELETE - Mandatory
 * An request object - Optional - The input will be treated differently depending on the HTTP method
-* * GET - The expected request object would be a JSON object, Map or POJO
+  * **GET** - The request object would be a JSON object, Map or POJO. In any case the object will be converted to key value pairs and appended to the 
+endpoint in the full URL. If any of the values are non-primitive or non-string, an exception will be returned in the response. GET endpoints can be one of three types which will be treated separately by the Validator
+    * Get Single Entity - Returns a single entity by DbId
+    * Simple List Query - Returns a optionally filtered list of entities. 
+    * Paged List Query - Returns a filtered paged list of entities. 
+  * **POST/PUT**- The request object would be a JSON object, Map or POJO. In any case the object will be converted to a JSON object and submitted in the body of the HTTP Request
+    * POST is used either to **Create** a new entity or entities, or to perform a **Search**. These two type of Endpoints will be treated separately by the Validator 
+    * PUT is used to **Update** an entity or entities
+  * **DELETE** - The request object should be null. If not an exception will be returned in the response
+* An response object - An optional JSON object that defines the expected response - **Mandatory** in the case of level 3 validation 
+
+The Validator 'validate' method would return a ValidateResponse object, which can be used by the upstream code.
+
+The Validator will perform several validation checks depending on the required maximum level that is defined in the Options. The level checks are accumulative, so for all the lower level checks are done in order of level before the maximum level is reached. The levels of validation that will be performed are:
+
+*Level 1* - Record the HTTP Status, and response time. This is lower level used by the Use-caseinator to check if the Endpoint is present. Note that a response code of 404 is a valid response in the case of Single Entity GET Endpoints. It indicates that a entity instance (object) was not found. The Validator will need to differentiate between this case and the absence of the endpoint. If the HTTP Status is not in the list of possible status defined in the specification of the endpoint, the response will contain a validation error. 
+
+*Level 2* - Validate the response against the endpoint specification. Ensure that the structure of the response is consistent with the OpenAPI specification. If the Validator has access to the JSON schema, the returned JSON will be validated against this schema.  
+
+*Level 3* - Compare the content of the response with the expected content.  
+
+### Validation Options
+
+The are Options are
+
+| Option | Description | Type | Default |
+| ------------- |:-------------:| -------------:| -------------:|
+| Maximum Level | Can be 1, 2 or 3, see above. | Integer | 1 |
+
+### Validation Response
 
 ### HTTP Client
 
@@ -53,7 +87,7 @@ Some BrAPI servers require Authorization though the use of a HTTP Header. Author
 * No Authorization - No header will be provider for cases when the server is not secured 
 * Basic Authorization - A username and password is encoded and provided in the header
 * Bearer Authorization - A Bearer token is provided in the header
-* * The Provider can obtain the token directly from the calling code or via OAuth2 call to OAuth2 server, that will also handle requesting, refreshing, caching of the token in a local secured directory using a username and password, or client id and secret. 
+  * The Provider can obtain the token directly from the calling code or via OAuth2 call to OAuth2 server, that will also handle requesting, refreshing, caching of the token in a local secured directory using a username and password, or client id and secret. 
 
 ### Technical Specification
 
@@ -67,26 +101,66 @@ The Core API will make use of
 * JSON Schema library - TBD
 * JSON Schema Validation library - TBD
 
+## BrAPI Server Validator (BRAVA)
 
+The BRAVA has two modes, synchronous and asynchronous
 
+In synchronous mode it iterates through all the Endpoints one at a time in the provided BrAPI Specification depending on the options and calls the 'validate' method. Returns a BRAVAResponse that contains a map of the individual ValidateResponses.  
 
+In asynchronous mode the same Endpoints are validated as per the synchronous mode, the endpoints are called in batches and it returns asynchronous AsyncBRAVAResponse, that can be queried to see if a individual ValidateResponse is available. 
 
+In either case the order in which the Endpoints are called will be important if Create, Update or Delete Endpoint are being validated. 
 
-### What do we find valuable and necessary to use from brava-core?
-#### Response structure
-The look of the response structure is pretty easy to structure on any frontend framework, grouping the calls within a BrAPI entity type, then looking at the results of each test from each call.
-### What do we find valuable and necessary to use from schema-analyse
-Utilizing another library to test data on an already defined schema instead of explicitly created tests like those defined in brava-core.  Is what is in schema-analyse enough in this regard?  What could we build on?
+* *Create only* - The Create endpoint is called and the Delete endpoint later called to remove the created endpoint. Validation only occurs on the Create endpoint.
+* *Update only* - The Create endpoint is called first, then the Update endpoint and the Delete endpoint later called to remove the created endpoint. Validation only occurs on the Update endpoint.
+* *Delete only* - The Create endpoint is called first, then the Delete endpoint is called. Validation only occurs on the Delete endpoint.
+* *Create and Update* - The Create endpoint is called first, then the Update endpoint and the Delete endpoint later called to remove the created endpoint. Validation only occurs on the Create and Update endpoints.
+* *Create and Delete* - The Create endpoint is called first, then the Delete endpoint is called. Validation only occurs on the Create and Delete endpoints.
+* *Update and Delete* - The Create endpoint is called first, then the Update endpoint and finally the Delete endpoint is called. Validation only occurs on the Update and Delete endpoints.
+* *Update and Delete* - The Create endpoint is called first, then the Update endpoint and finally the Delete endpoint is called. Validation occurs on the Create, Update and Delete endpoints.
 
-## Use Case Checker Functionality
-### Should Use Case Checking in the API only validate that serverinfo endpoints are implemented for the use case, or should we also implement full BRAVA validation for those endpoints as well?  Should that idea be a two step process or all in one?
-### What should the responses for the Use Case Checking look like? (Kinda depends on answers from above)
+### Validator Options
 
-## CLI
-Does this project need a CLI encapsulating all of these features that way?  Should probably be secondary to completing the web-app.
+The are Options are
 
-## Plans with old IPK Validator Repo
-Do we retire it? Turn some of the other features into other APIs that can be used for tools, like reporting?
+| Option | Description | Type | Default |
+| ------------- |:-------------:| -------------:| -------------:|
+| Maximum Level | Can be 1, 2 or 3, see above. | Integer | 1 |
+| Server Info only | Validate only those Endpoints defined in Server Info | Boolean | False |
+| Get Single Entity | Validate Get Single Entity Endpoints | Boolean | True |
+| Simple List Query | Validate Simple List Query Endpoints | Boolean | True |
+| Paged List Query | Validate Paged List Query Endpoints | Boolean | True |
+| Search | Validate Search Endpoints | Boolean | True |
+| Table | Validate Table Endpoints | Boolean | True |
+| Create | Validate Create Endpoints | Boolean | False |
+| Delete | Validate Delete Endpoints | Boolean | False |
 
-# Agreed Upon Requirements
+## Use Case Checker (Use-caseinator)
+
+The Use-caseinator has as input a list of endpoints that need to be checked. The Use Case Checker Response is a general message that provides a check overall status
+* fully implemented
+* partially implemented
+* not implemented
+The Use Case Checker Response also has a count of what Endpoint are implemented and which are not. It also contains a map of the individual ValidateResponses.   
+
+### Use-caseinator Options
+
+The are Options are
+
+| Option | Description | Type | Default |
+| ------------- |:-------------:| -------------:| -------------:|
+| Server Info only | Validate only those Endpoints defined in Server Info | Boolean | False |
+
+## Web application
+
+A spring web-application that provide endpoints to call the Validator and Use-caseinator
+
+##  Command Line Interface
+
+A Command Line Interface calls the Validator and Use-caseinator
+
+# IPK Validator Repo
+
+The existing IPK Validator Repo will be retired after all functionality exists in the new code base 
+
 
