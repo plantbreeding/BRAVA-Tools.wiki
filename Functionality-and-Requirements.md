@@ -162,6 +162,7 @@ The Use Case Checker Response is a general message that provides a check overall
 * fully implemented
 * partially implemented
 * not implemented
+
 The Use Case Checker Response also has a count of what Endpoint are implemented and which are not. It also contains a map of the individual ValidateResponses.   
 
 ### Use-caseinator Options
@@ -225,6 +226,17 @@ A Command Line Interface calls the Validator and Use-caseinator
       * Create
       * Update
       * Delete
+
+# Development Team
+
+| Module | Lead | Developers | Tester |
+| ------------- |:-------------:| -------------:| -------------:|
+| Core | TBD | Guy, Jason, Peter? | ? |
+| Use-caseinator | Jason | Guy, Peter?  | ? |
+| BRAVA | ? | Guy, Jason, Peter? |  ? |
+| Spring | Guy | Jason, Peter? |  ? |
+| CLI | Guy | Jason, Peter? |  ? |
+| Web app | Jason | Guy, Peter? |  ? |
 
 # IPK Validator Repo
 
