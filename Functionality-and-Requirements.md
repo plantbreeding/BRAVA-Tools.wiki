@@ -35,10 +35,10 @@ The Core API will consist of a Validator class that will send an HTTP Request to
 
 ### Validator 
 
-The validator will take in it's construction the following:
+The Validator will take in it's construction the following:
 * The root BrAPI server URL - **Mandatory**
 * The OpenAPI specification as a string or URI to the specification, which could be a URL or file. - **Mandatory**
-* The JSON Schemas URI to the schemas, which could be a a Map of Schema objects, an URL to directory or a directory file system path. - **Optional** 
+* The JSON Schemas - URI to the schemas, which could be a a Map of Schema objects, an URL to directory or a directory file system path. - **Optional** 
 * An options POJO - If not provided a default Options object would be created. - **Optional**
 * An AuthorizationProvider - No Authorization by default. - **Optional**
 
@@ -74,6 +74,8 @@ The are Options are
 | Option | Description | Type | Default |
 | ------------- |:-------------:| -------------:| -------------:|
 | Maximum Level | Can be 1, 2 or 3, see above. | Integer | 1 |
+| Page size | The size of page to be used in paged Endpoints | Integer | null |
+| Page number | The number of pages to be validated in paged Endpoints | Integer | 2|
 
 ### Validation Response
 
@@ -103,6 +105,15 @@ The Core API will make use of
 
 ## BrAPI Server Validator (BRAVA)
 
+BRAVA will take in it's construction the following:
+* The root BrAPI server URL - **Mandatory**
+* The OpenAPI specification as a string or URI to the specification, which could be a URL or file. - **Mandatory**
+* The JSON Schemas - URI to the schemas, which could be a a Map of Schema objects, an URL to directory or a directory file system path. - **Optional** 
+* An options POJO - If not provided a default Options object would be created. - **Optional**
+* An AuthorizationProvider - No Authorization by default. - **Optional**
+
+*Note* these inputs may be separate arguments, wrapped in a POJO and/or read from a file. TBD
+
 The BRAVA has two modes, synchronous and asynchronous
 
 In synchronous mode it iterates through all the Endpoints one at a time in the provided BrAPI Specification depending on the options and calls the 'validate' method. Returns a BRAVAResponse that contains a map of the individual ValidateResponses.  
@@ -119,7 +130,7 @@ In either case the order in which the Endpoints are called will be important if 
 * *Update and Delete* - The Create endpoint is called first, then the Update endpoint and finally the Delete endpoint is called. Validation only occurs on the Update and Delete endpoints.
 * *Update and Delete* - The Create endpoint is called first, then the Update endpoint and finally the Delete endpoint is called. Validation occurs on the Create, Update and Delete endpoints.
 
-### Validator Options
+### BRAVA Options
 
 The are Options are
 
@@ -137,7 +148,17 @@ The are Options are
 
 ## Use Case Checker (Use-caseinator)
 
-The Use-caseinator has as input a list of endpoints that need to be checked. The Use Case Checker Response is a general message that provides a check overall status
+BRAVA will take in it's construction the following:
+* The root BrAPI server URL - **Mandatory**
+* The OpenAPI specification as a string or URI to the specification, which could be a URL or file. - **Mandatory**
+* A list of endpoints that need to be checked - **Mandatory**
+* The JSON Schemas - URI to the schemas, which could be a a Map of Schema objects, an URL to directory or a directory file system path. - **Optional** 
+* An options POJO - If not provided a default Options object would be created. - **Optional**
+* An AuthorizationProvider - No Authorization by default. - **Optional**
+
+*Note* these inputs may be separate arguments, wrapped in a POJO and/or read from a file. TBD
+
+The Use Case Checker Response is a general message that provides a check overall status
 * fully implemented
 * partially implemented
 * not implemented
@@ -158,6 +179,52 @@ A spring web-application that provide endpoints to call the Validator and Use-ca
 ##  Command Line Interface
 
 A Command Line Interface calls the Validator and Use-caseinator
+
+# Proposed Roadmap
+
+1. Core Validator level 1, including Basic Authentication
+   * In scope
+      * Get Single Entity
+      * Simple List Query
+      * Paged List Query 
+      * Search
+   * Out of scope
+      * Create
+      * Update
+      * Delete
+2. Move Use-caseinator to use Core Validator level 1
+3. Start development of Spring Web Application 
+   * This will continuously updated as the Use-caseinator and BRAVA is developed 
+4. Start development of Web App 
+   * This will continuously updated as the Spring Web Application is developed 
+5. Core Validator level 2
+   * In scope
+      * Get Single Entity
+      * Simple List Query
+      * Paged List Query 
+      * Search
+   * Out of scope
+      * Create
+      * Update
+      * Delete
+6. Start development of BRAVA using Core Validator level 2
+7. Start development of CLI
+   * This will continuously updated as the Use-caseinator and BRAVA is developed 
+8. Core Validator level 3
+   * In scope
+      * Get Single Entity
+      * Simple List Query
+      * Paged List Query 
+      * Search
+   * Out of scope
+      * Create
+      * Update
+      * Delete
+9. Core Validator level 1-3
+   * In scope
+      * Create
+      * Update
+      * Delete
 
 # IPK Validator Repo
 
