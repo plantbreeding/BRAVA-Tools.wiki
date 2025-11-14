@@ -23,7 +23,7 @@ The new version of BRAVA should be modular allowing users to integrate only the 
 * **Core** - A Java library that will send RESTful requests to a server and check for compliance to the BrAPI Specification. 
 * **BRAVA** - A Java library that will test all the Endpoints defined in a BrAPI Specification a given server.
 * **Use Case Checker (Use-caseinator)** - A Java library that will test will test only those Endpoint on a given server that are required for a specific Use Case.
-* **Web application** - A spring web-application that provide endpoints to call the Validator and Use-caseinator
+* **Web application** - A spring web-application that provide endpoints to call the BRAVA and Use-caseinator
 * **CLI** - A command line application (CLI) that calls the Validator and Use-caseinator
 * **BRAVA Tools Website** - An Angular or Vue application that use the Web application - Not part of this repo See [BRAVA Tools Website](https://github.com/plantbreeding/BRAVA-Tools-Website)
 
