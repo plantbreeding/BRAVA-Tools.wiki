@@ -69,7 +69,7 @@ The Validator will perform several validation checks depending on the required m
 
 ### Validation Options
 
-The are Options are
+The Use-caseinator Options are
 
 | Option | Description | Type | Default |
 | ------------- |:-------------:| -------------:| -------------:|
@@ -132,7 +132,7 @@ In either case the order in which the Endpoints are called will be important if 
 
 ### BRAVA Options
 
-The are Options are
+The BRAVA Options are
 
 | Option | Description | Type | Default |
 | ------------- |:-------------:| -------------:| -------------:|
