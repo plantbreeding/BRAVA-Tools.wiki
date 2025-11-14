@@ -173,13 +173,31 @@ The are Options are
 | ------------- |:-------------:| -------------:| -------------:|
 | Server Info only | Validate only those Endpoints defined in Server Info | Boolean | False |
 
+### Technical Specification
+
+See Core Technical Specification
+
 ## Web application
 
 A spring web-application that provide endpoints to call the Validator and Use-caseinator
 
+### Technical Specification
+
+See Core Technical Specification
+
+Additional dependencies
+* Spring Boot 3.5.7
+
 ##  Command Line Interface
 
 A Command Line Interface calls the Validator and Use-caseinator
+
+### Technical Specification
+
+See Core Technical Specification
+
+Additional dependencies
+* Picocli 4.7.7 API)
 
 # Proposed Roadmap
 
