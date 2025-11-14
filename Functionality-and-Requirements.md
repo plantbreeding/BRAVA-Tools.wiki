@@ -21,7 +21,7 @@ We've gotten decently far with these loose requirements, but at this point it is
 The new version of BRAVA should be modular allowing users to integrate only the part of the code base required for their use case. The modules would be:
 
 * **Core** - A Java library that will send RESTful requests to a server and check for compliance to the BrAPI Specification. 
-* **Validator** - A Java library that will test all the Endpoints defined in a BrAPI Specification a given server.
+* **BRAVA** - A Java library that will test all the Endpoints defined in a BrAPI Specification a given server.
 * **Use Case Checker (Use-caseinator)** - A Java library that will test will test only those Endpoint on a given server that are required for a specific Use Case.
 * **Web application** - A spring web-application that provide endpoints to call the Validator and Use-caseinator
 * **CLI** - A command line application (CLI) that calls the Validator and Use-caseinator
