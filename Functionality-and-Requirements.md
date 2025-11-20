@@ -21,13 +21,13 @@ We've gotten decently far with these loose requirements, but at this point it is
 The new version of BRAVA should be modular allowing users to integrate only the part of the code base required for their use case. The modules would be:
 
 * **Core** - A Java library that will send RESTful requests to a server and check for compliance to the BrAPI Specification. 
-* **BRAVA** - A Java library that will test all the Endpoints defined in a BrAPI Specification a given server.
-* **Use Case Checker (Use-caseinator)** - A Java library that will test will test only those Endpoint on a given server that are required for a specific Use Case.
+* **BRAVA** - A Java library that will test all the Endpoints defined in a BrAPI Specification on a given server.
+* **Use Case Checker (Use-caseinator)** - A Java library that will test only those Endpoints on a given server that are required for a specific Use Case.
 * **Web application** - A spring web-application that provide endpoints to call the BRAVA and Use-caseinator
-* **CLI** - A command line application (CLI) that calls the Validator and Use-caseinator
+* **CLI** - A command line application (CLI) that calls the Validator and Use-caseinator libraries
 * **BRAVA Tools Website** - An Angular or Vue application that use the Web application - Not part of this repo See [BRAVA Tools Website](https://github.com/plantbreeding/BRAVA-Tools-Website)
 
-*Note* that full Proposed Functionality does not take into account the priority of the work and if the full functionality will actually be implemented. However, it provides context for the development and the road map. 
+*Note* that full Proposed Functionality does not take into account the priority of the work and if the full functionality will actually be implemented. However, it provides context for the development and the road map (see below). 
 
 ## Core
 
@@ -47,12 +47,12 @@ The Validator 'validate' method would take as an input the following
 * The HTTP Method - GET, POST, PUT or DELETE - Mandatory
 * An request object - Optional - The input will be treated differently depending on the HTTP method
   * **GET** - The request object would be a JSON object, Map or POJO. In any case the object will be converted to key value pairs and appended to the 
-endpoint in the full URL. If any of the values are non-primitive or non-string, an exception will be returned in the response. GET endpoints can be one of three types which will be treated separately by the Validator
+endpoint in the full URL as parameters. If any of the values are non-primitive or non-string, an exception will be returned in the response. GET endpoints can be one of three types which will be treated separately by the Validator
     * Get Single Entity - Returns a single entity by DbId
     * Simple List Query - Returns a optionally filtered list of entities. 
     * Paged List Query - Returns a filtered paged list of entities. 
   * **POST/PUT**- The request object would be a JSON object, Map or POJO. In any case the object will be converted to a JSON object and submitted in the body of the HTTP Request
-    * POST is used either to **Create** a new entity or entities, or to perform a **Search**. These two type of Endpoints will be treated separately by the Validator 
+    * POST is used either to **Create** a new entity or entities, or to perform a **Search**. These two type of Endpoints will be treated separately by the Validator. A synchronous **Search** will return a result once available, whereas an asynchronous **Search** will return a searchDbId immediately. This searchDbId can be used to obtain the result when available.  
     * PUT is used to **Update** an entity or entities
   * **DELETE** - The request object should be null. If not an exception will be returned in the response
 * An response object - An optional JSON object that defines the expected response - **Mandatory** in the case of level 3 validation 
